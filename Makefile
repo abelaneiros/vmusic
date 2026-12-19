@@ -1,8 +1,8 @@
-.PHONY: debug build clean uninstall version
+.PHONY: debug build clean uninstall set-version
 
 MVN = mvn -B
 
-ifeq (version,$(firstword $(MAKECMDGOALS)))
+ifeq (set-version,$(firstword $(MAKECMDGOALS)))
 V ?= $(word 2,$(MAKECMDGOALS))
 ifneq ($(V),)
 $(eval $(V):;@:)
