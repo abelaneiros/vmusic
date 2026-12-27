@@ -40,9 +40,9 @@ import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TableLayout;
-import android.widget.TableRow;
 import android.widget.TextView;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
@@ -148,6 +148,10 @@ public class FullPlaybackActivity extends SlidingPlaybackActivity
 			table.setOnClickListener(this);
 			table.setOnLongClickListener(this);
 			mInfoTable = table;
+			table.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+				if (bottom - top != oldBottom - oldTop)
+					v.post(this::updateCoverMargin);
+			});
 		}
 
 		mTitle = (TextView)findViewById(R.id.title);
@@ -466,6 +470,18 @@ public class FullPlaybackActivity extends SlidingPlaybackActivity
 		}
 	}
 
+	private void updateCoverMargin()
+	{
+		int minSize = getResources().getDimensionPixelSize(R.dimen.full_playback_alt_text);
+		FrameLayout.LayoutParams params = (FrameLayout.LayoutParams)mCoverView.getLayoutParams();
+		int available = ((View)mCoverView.getParent()).getHeight() - params.bottomMargin;
+		int margin = Math.max(minSize, Math.min(mInfoTable.getHeight(), available - minSize));
+		if (params.topMargin != margin) {
+			params.topMargin = margin;
+			mCoverView.setLayoutParams(params);
+		}
+	}
+
 	/**
 	 * Set the visibility of the extra metadata view.
 	 *
@@ -478,14 +494,8 @@ public class FullPlaybackActivity extends SlidingPlaybackActivity
 			return;
 
 		table.setColumnCollapsed(0, !visible);
-		// Make title, album, and artist multi-line when extra info is visible
-		boolean singleLine = !visible;
-		for (int i = 0; i != 3; ++i) {
-			TableRow row = (TableRow)table.getChildAt(i);
-			((TextView)row.getChildAt(1)).setSingleLine(singleLine);
-		}
-		// toggle visibility of all but the first three rows (the title/artist/
-		// album rows)
+		// toggle visibility of all but the first three rows (the artist/album/
+		// title rows)
 		int visibility = visible ? View.VISIBLE : View.GONE;
 		for (int i = table.getChildCount() - 1; i > 2 ; i--) {
 			table.getChildAt(i).setVisibility(visibility);

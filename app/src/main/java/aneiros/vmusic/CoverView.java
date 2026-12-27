@@ -241,6 +241,7 @@ public final class CoverView extends View implements Handler.Callback {
 	private final static int MSG_QUERY_SONGS = 1;
 	private final static int MSG_SHIFT_SONG = 2;
 	private final static int MSG_SET_BITMAP = 3;
+	private final static int MSG_SIZE_CHANGED = 5;
 	private final static int MSG_UI_LONG_CLICK = 4; // should only be used with mUiHandler
 
 	@Override
@@ -248,6 +249,10 @@ public final class CoverView extends View implements Handler.Callback {
 		switch (message.what) {
 			case MSG_QUERY_SONGS:
 				querySongsInternal();
+				break;
+			case MSG_SIZE_CHANGED:
+				if (mBitmapBucket.expireSongs())
+					querySongsInternal();
 				break;
 			case MSG_SHIFT_SONG:
 				DEBUG("Shifting to song: "+message.arg1);
@@ -279,6 +284,10 @@ public final class CoverView extends View implements Handler.Callback {
 		if (mPendingQuery && width != 0 && height != 0) {
 			mPendingQuery = false;
 			querySongs();
+		}
+		if (oldWidth != 0 && oldHeight != 0) {
+			mHandler.removeMessages(MSG_SIZE_CHANGED);
+			mHandler.sendEmptyMessage(MSG_SIZE_CHANGED);
 		}
 	}
 
@@ -538,6 +547,19 @@ public final class CoverView extends View implements Handler.Callback {
 		public void setSongBitmap(int i, Song song, Bitmap bitmap) {
 			mCacheSongs[i] = song;
 			mCacheBitmaps[i] = bitmap;
+		}
+
+		public boolean expireSongs() {
+			boolean expired = false;
+			for (int i = 0; i < mCacheSongs.length; i++) {
+				if (mCacheSongs[i] != null) {
+					mCacheSongs[i] = new Song(-1);
+					expired = true;
+				}
+				if (mSnapshotSongs[i] != null)
+					mSnapshotSongs[i] = new Song(-1);
+			}
+			return expired;
 		}
 
 		public Bitmap grepBitmap(Song song) {

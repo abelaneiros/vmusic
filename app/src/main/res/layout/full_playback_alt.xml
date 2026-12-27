@@ -40,7 +40,42 @@ THE SOFTWARE.
 		android:paddingLeft="5dip"
 		android:paddingRight="5dip">
 
-		<include layout="@layout/track_details" />
+		<TableRow>
+			<TextView
+				android:text="@string/_artist"
+				android:textColor="?overlay_foreground_color"
+				android:paddingRight="5dip"
+				android:gravity="right" />
+			<TextView android:id="@+id/artist" android:textColor="?overlay_foreground_color" />
+			<TextView
+				android:id="@+id/queue_pos"
+				android:singleLine="true"
+				android:gravity="right"
+				android:layout_gravity="top" />
+		</TableRow>
+
+		<TableRow>
+			<TextView
+				android:text="@string/_album"
+				android:textColor="?overlay_foreground_color"
+				android:paddingRight="5dip"
+				android:gravity="right" />
+			<TextView android:id="@+id/album" android:textColor="?overlay_foreground_color" />
+		</TableRow>
+
+		<TableRow>
+			<TextView
+				android:text="@string/_title"
+				android:textColor="?overlay_foreground_color"
+				android:paddingRight="5dip"
+				android:gravity="right" />
+			<TextView
+				android:id="@+id/title"
+				android:textColor="?overlay_foreground_color"
+				android:textStyle="bold" />
+		</TableRow>
+
+		<include layout="@layout/track_details_extra" />
 
 		<TableRow>
 			<TextView

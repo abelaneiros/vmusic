@@ -51,57 +51,5 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 		<TextView android:id="@+id/album" android:textColor="?overlay_foreground_color" />
 	</TableRow>
 
-	<TableRow>
-		<TextView
-			android:text="@string/_genre"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/genre" android:textColor="?overlay_foreground_color" />
-	</TableRow>
-
-	<TableRow>
-		<TextView
-			android:text="@string/_track"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/track" android:textColor="?overlay_foreground_color" />
-	</TableRow>
-
-	<TableRow>
-		<TextView
-			android:text="@string/_year"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/year" android:textColor="?overlay_foreground_color" />
-	</TableRow>
-
-	<TableRow>
-		<TextView
-			android:text="@string/_composer"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/composer" android:textColor="?overlay_foreground_color" />
-	</TableRow>
-
-	<TableRow>
-		<TextView
-			android:text="@string/_path"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/path" android:textColor="?overlay_foreground_color" />
-	</TableRow>
-
-	<TableRow>
-		<TextView
-			android:text="@string/_format"
-			android:textColor="?overlay_foreground_color"
-			android:paddingRight="5dip"
-			android:gravity="right" />
-		<TextView android:id="@+id/format" android:textColor="?overlay_foreground_color" />
-	</TableRow>
+	<include layout="@layout/track_details_extra" />
 </merge>
