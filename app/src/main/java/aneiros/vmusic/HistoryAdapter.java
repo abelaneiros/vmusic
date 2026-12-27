@@ -28,7 +28,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.text.TextUtils;
-import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -171,7 +170,7 @@ public class HistoryAdapter
 		ViewHolder holder;
 
 		if (convertView == null) {
-			row = (DraggableRow)mInflater.inflate(R.layout.draggable_row, parent, false);
+			row = (DraggableRow)mInflater.inflate(R.layout.history_row, parent, false);
 			row.setupLayout(DraggableRow.LAYOUT_LISTVIEW);
 			row.showDragger(false);
 			row.setExpandable();
@@ -187,21 +186,19 @@ public class HistoryAdapter
 		holder.id = e.id;
 		holder.title = e.label;
 
-		StringBuilder subtitle = new StringBuilder();
-		if (e.currentArtist.length() != 0)
-			subtitle.append(e.currentArtist).append(" – ");
-		subtitle.append(e.currentTitle);
-		if (e.currentAlbum.length() != 0 && !e.currentAlbum.equals(e.label))
-			subtitle.append(" · ").append(e.currentAlbum);
-		subtitle.append(" · ").append(e.queuePos + 1).append('/').append(e.getSongCount());
-		subtitle.append(" · ").append(DateUtils.getRelativeTimeSpanString(e.updatedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+		ArrayList<String> lines = new ArrayList<String>(3);
+		for (String line : new String[] { e.currentArtist, e.currentAlbum, e.currentTitle }) {
+			if (line.length() != 0)
+				lines.add(line);
+		}
+		String firstLine = lines.isEmpty() ? e.label : lines.remove(0);
 
-		row.setText(e.label, subtitle.toString());
+		row.setText(firstLine, TextUtils.join("\n", lines));
 		row.highlightRow(e.id == mCurrentId);
 		row.showPin(e.pinned);
 		row.setPinnedBackground(e.pinned);
 		row.showDuration(true);
-		row.setDuration(e.positionMs);
+		row.setQueueProgress(e.queuePos + 1, e.getSongCount(), e.positionMs);
 		row.getCoverView().setCover(MediaUtils.TYPE_ALBUM, e.currentAlbumId, e.label);
 		return row;
 	}

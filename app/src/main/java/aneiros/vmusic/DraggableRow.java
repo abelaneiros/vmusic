@@ -246,6 +246,11 @@ public class DraggableRow extends LinearLayout implements Checkable {
 		mDurationView.setText(sb);
 	}
 
+	public void setQueueProgress(int position, int count, long elapsed) {
+		mDurationView.setTextColor(Color.GRAY);
+		mDurationView.setText(position + "/" + count + "\n" + DateUtils.formatElapsedTime(elapsed / 1000));
+	}
+
 	/**
 	 * Returns an instance of our coverview
 	 */
