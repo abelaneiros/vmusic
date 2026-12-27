@@ -53,6 +53,7 @@ public class PlayHistory {
 		public long currentAlbumId = -1;
 		public String currentTitle = "";
 		public String currentArtist = "";
+		public String currentAlbum = "";
 		public String label = "";
 		public boolean pinned;
 

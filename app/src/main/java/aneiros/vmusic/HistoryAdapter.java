@@ -20,10 +20,14 @@ package aneiros.vmusic;
 import aneiros.vmusic.ui.FancyMenu;
 import aneiros.vmusic.ui.FancyMenuItem;
 
+import ch.blinkenlights.android.medialibrary.MediaLibrary;
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.Cursor;
+import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,6 +35,8 @@ import android.view.ViewGroup;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.regex.Pattern;
 
 public class HistoryAdapter
@@ -76,6 +82,7 @@ public class HistoryAdapter
 	public Object query()
 	{
 		ArrayList<PlayHistory.Execution> entries = PlayHistory.get(mActivity).getAll();
+		loadAlbumNames(entries);
 		String[] filter = mFilter;
 		if (filter != null) {
 			ArrayList<PlayHistory.Execution> filtered = new ArrayList<PlayHistory.Execution>(entries.size());
@@ -90,9 +97,32 @@ public class HistoryAdapter
 		return entries;
 	}
 
+	private void loadAlbumNames(ArrayList<PlayHistory.Execution> entries)
+	{
+		HashSet<Long> albumIds = new HashSet<Long>();
+		for (PlayHistory.Execution e : entries)
+			albumIds.add(e.currentAlbumId);
+		if (albumIds.isEmpty())
+			return;
+
+		String[] projection = { MediaLibrary.AlbumColumns._ID, MediaLibrary.AlbumColumns.ALBUM };
+		String selection = MediaLibrary.AlbumColumns._ID + " IN (" + TextUtils.join(",", albumIds) + ")";
+		HashMap<Long, String> names = new HashMap<Long, String>();
+		try (Cursor cursor = MediaLibrary.queryLibrary(mActivity, MediaLibrary.TABLE_ALBUMS, projection, selection, null, null)) {
+			while (cursor != null && cursor.moveToNext())
+				names.put(cursor.getLong(0), cursor.getString(1));
+		}
+
+		for (PlayHistory.Execution e : entries) {
+			String name = names.get(e.currentAlbumId);
+			if (name != null)
+				e.currentAlbum = name;
+		}
+	}
+
 	private static boolean matches(PlayHistory.Execution e, String[] filter)
 	{
-		String text = (e.label + " " + e.currentTitle + " " + e.currentArtist).toLowerCase();
+		String text = (e.label + " " + e.currentTitle + " " + e.currentArtist + " " + e.currentAlbum).toLowerCase();
 		for (String term : filter) {
 			if (!text.contains(term))
 				return false;
@@ -144,6 +174,7 @@ public class HistoryAdapter
 			row = (DraggableRow)mInflater.inflate(R.layout.draggable_row, parent, false);
 			row.setupLayout(DraggableRow.LAYOUT_LISTVIEW);
 			row.showDragger(false);
+			row.setExpandable();
 
 			holder = new ViewHolder();
 			row.setTag(holder);
@@ -160,6 +191,8 @@ public class HistoryAdapter
 		if (e.currentArtist.length() != 0)
 			subtitle.append(e.currentArtist).append(" – ");
 		subtitle.append(e.currentTitle);
+		if (e.currentAlbum.length() != 0 && !e.currentAlbum.equals(e.label))
+			subtitle.append(" · ").append(e.currentAlbum);
 		subtitle.append(" · ").append(e.queuePos + 1).append('/').append(e.getSongCount());
 		subtitle.append(" · ").append(DateUtils.getRelativeTimeSpanString(e.updatedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
 

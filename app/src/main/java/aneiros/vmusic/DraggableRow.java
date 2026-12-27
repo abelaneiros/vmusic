@@ -183,6 +183,18 @@ public class DraggableRow extends LinearLayout implements Checkable {
 		setBackground(state ? getContext().getDrawable(R.drawable.history_pinned_row) : mDefaultBackground);
 	}
 
+	public void setExpandable() {
+		int minHeight = getResources().getDimensionPixelSize(R.dimen.row_normal_height);
+		int padding = getResources().getDimensionPixelSize(R.dimen.row_expandable_padding);
+
+		mTextView.setMaxLines(Integer.MAX_VALUE);
+		mTextView.setMinHeight(minHeight);
+		mTextView.setPadding(0, padding, 0, padding);
+		mTextView.getLayoutParams().height = LayoutParams.WRAP_CONTENT;
+		mPmark.getLayoutParams().height = LayoutParams.MATCH_PARENT;
+		requestLayout();
+	}
+
 	public void setDraggerOnClickListener(View.OnClickListener listener) {
 		TypedValue v = new TypedValue();
 		getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, v, true);
