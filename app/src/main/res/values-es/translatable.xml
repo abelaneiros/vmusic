@@ -209,6 +209,7 @@
   <string name="enable_scroll_to_song_summary">Desplazarse a la pista/álbum/artista reproduciéndose actualmente en las listas de la biblioteca</string>
   <string name="queue_enable_scroll_to_song_title">Desplazarse al titulo de la pista en la cola</string>
   <string name="queue_enable_scroll_to_song_summary">Desplazarse a la pista reproduciéndose actualmente al cambiar de canción</string>
+  <string name="history_size_title">Número de elementos en el historial</string>
   <string name="jump_to_enqueued_on_play_title">Salta a canción encolado en \'Jugar\' </string>
   <string name="jump_to_enqueued_on_play_summary">Si la canción requerido ya está en la cola, salta a eso en lugar de vaciando la cola</string>
   <string name="coverloader_android_title">Cargar carátula desde Android</string>

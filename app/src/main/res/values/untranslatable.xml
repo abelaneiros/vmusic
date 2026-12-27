@@ -127,6 +127,16 @@ THE SOFTWARE.
 	</string-array>
 	<!-- END default action entries definition -->
 
+	<string-array translatable="false" name="history_size_values">
+		<item>5</item>
+		<item>10</item>
+		<item>15</item>
+		<item>20</item>
+		<item>30</item>
+		<item>50</item>
+		<item>100</item>
+	</string-array>
+
 	<!-- START playlist sync mode entries definition -->
 	<string-array name="playlist_sync_mode_entries">
 		<item>@string/playlist_sync_disabled</item>

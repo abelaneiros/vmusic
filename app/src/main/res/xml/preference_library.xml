@@ -42,6 +42,12 @@ THE SOFTWARE.
 		android:entries="@array/default_playlist_action_entries"
 		android:entryValues="@array/default_playlist_action_entry_values"
 		android:defaultValue="3" />
+	<aneiros.vmusic.ListPreferenceSummary
+		android:key="history_size"
+		android:title="@string/history_size_title"
+		android:entries="@array/history_size_values"
+		android:entryValues="@array/history_size_values"
+		android:defaultValue="10" />
 	<CheckBoxPreference
 		android:key="enable_scroll_to_song"
 		android:title="@string/enable_scroll_to_song_title"

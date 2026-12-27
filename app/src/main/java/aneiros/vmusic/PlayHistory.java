@@ -18,6 +18,7 @@
 package aneiros.vmusic;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.Log;
 
 import java.io.BufferedInputStream;
@@ -32,7 +33,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class PlayHistory {
-	public static final int MAX_ENTRIES = 10;
 	private static final String HISTORY_FILE = "history";
 	private static final long HISTORY_FILE_MAGIC = 0x48697374A1B2C3D4L;
 	private static final int HISTORY_VERSION = 2;
@@ -184,25 +184,50 @@ public class PlayHistory {
 	}
 
 	private static PlayHistory sInstance;
+	private static final SharedPreferences.OnSharedPreferenceChangeListener sSettingsListener = (settings, key) -> {
+		if (PrefKeys.HISTORY_SIZE.equals(key))
+			sInstance.setMaxEntries(readMaxEntries(settings));
+	};
 
 	private final File mFile;
-	private final ArrayList<Execution> mEntries = new ArrayList<Execution>(MAX_ENTRIES + 1);
+	private final ArrayList<Execution> mEntries = new ArrayList<Execution>();
 	private final ArrayList<Listener> mListeners = new ArrayList<Listener>(2);
 	private long mCurrentId = -1;
+	private int mMaxEntries;
 
-	PlayHistory(File file)
+	PlayHistory(File file, int maxEntries)
 	{
 		mFile = file;
+		mMaxEntries = maxEntries;
 	}
 
 	public static synchronized PlayHistory get(Context context)
 	{
 		if (sInstance == null) {
-			PlayHistory history = new PlayHistory(new File(context.getApplicationContext().getFilesDir(), HISTORY_FILE));
+			Context appContext = context.getApplicationContext();
+			SharedPreferences settings = SharedPrefHelper.getSettings(appContext);
+			PlayHistory history = new PlayHistory(new File(appContext.getFilesDir(), HISTORY_FILE), readMaxEntries(settings));
 			history.load();
 			sInstance = history;
+			settings.registerOnSharedPreferenceChangeListener(sSettingsListener);
 		}
 		return sInstance;
+	}
+
+	private static int readMaxEntries(SharedPreferences settings)
+	{
+		return Integer.parseInt(settings.getString(PrefKeys.HISTORY_SIZE, PrefDefaults.HISTORY_SIZE));
+	}
+
+	public void setMaxEntries(int maxEntries)
+	{
+		synchronized (this) {
+			mMaxEntries = maxEntries;
+			if (!trim())
+				return;
+			save();
+		}
+		notifyListeners();
 	}
 
 	public void addListener(Listener listener)
@@ -339,19 +364,21 @@ public class PlayHistory {
 		return true;
 	}
 
-	private void trim()
+	private boolean trim()
 	{
+		int oldSize = mEntries.size();
 		int unpinned = 0;
 		for (Execution e : mEntries) {
 			if (!e.pinned)
 				++unpinned;
 		}
-		for (int i = mEntries.size() - 1; i >= 0 && unpinned > MAX_ENTRIES; --i) {
+		for (int i = mEntries.size() - 1; i >= 0 && unpinned > mMaxEntries; --i) {
 			if (!mEntries.get(i).pinned) {
 				mEntries.remove(i);
 				--unpinned;
 			}
 		}
+		return mEntries.size() != oldSize;
 	}
 
 	private int indexOf(long id)
